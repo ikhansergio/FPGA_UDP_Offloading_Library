@@ -92,18 +92,25 @@ if {[llength $bd_files] > 0} {
 # Checking for the presence of IP cores in the project:
 #******************************************************************************
 
-set ips [get_ips -quiet]
-if {[llength $ips] > 0} {
-	puts  "[llength $ips] IPs Found"
-    write_ip_tcl -force $ips $origin_dir/../Generate_Prj_Import_IP.tcl
-	} else {
-	set fp [open "../Generate_Prj_Import_IP.tcl" "w"]
-	set gen_time [clock format [clock seconds] -format "%Y-%m-%d %H:%M:%S"]
-	puts $fp "# Generated on: $gen_time"
-	puts $fp "# IP cores were not used"
-	close $fp	
-	puts "IP cores were not used"
-	}
+set standalone_ips {}
+# Iterate through all IPs and keep only those that are not part of the Block Design.
+foreach ip [get_ips -quiet] {
+    if {[get_property -quiet IS_BD_CONTEXT $ip] != 1} {
+        lappend standalone_ips $ip
+    }
+}
+# Generating a Tcl file for importing IP cores into the project
+if { [llength $standalone_ips] > 0 } {
+    puts "[llength $standalone_ips] IPs Found"
+    write_ip_tcl -force $standalone_ips "$origin_dir/../Generate_Prj_Import_IP.tcl"
+} else {
+    set fp [open "$origin_dir/../Generate_Prj_Import_IP.tcl" "w"]
+    set gen_time [clock format [clock seconds] -format "%Y-%m-%d %H:%M:%S"]
+    puts $fp "# Generated on: $gen_time"
+    puts $fp "# IP cores were not used"
+    close $fp
+    puts " IP cores were not used"
+}
 
 #******************************************************************************
 # Checking for the presence of *.dcp files in the project.
