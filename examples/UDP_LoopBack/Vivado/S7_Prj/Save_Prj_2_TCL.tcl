@@ -52,7 +52,7 @@ if {[llength $bd_files] > 0} {
 		} else {
 		# Open/create the file `Generate_Prj_Import_BD.tcl` to generate a list of scripts,
 		# containing references to the Tcl script used for regenerating an individual Block Design.
-		set fp [open "../Generate_Prj_Import_BD.tcl" "w"]
+		set fp [open "$origin_dir/../Generate_Prj_Import_BD.tcl" "w"]
 		set gen_time [clock format [clock seconds] -format "%Y-%m-%d %H:%M:%S"]
 
 		puts $fp "# A list of Tcl scripts for regenerating block designs, created using the `write_bd_tcl` command."
@@ -79,7 +79,7 @@ if {[llength $bd_files] > 0} {
 		close $fp	
 		}
 	} else {
-		set fp [open "../Generate_Prj_Import_BD.tcl" "w"]
+		set fp [open "$origin_dir/../Generate_Prj_Import_BD.tcl" "w"]
 		set gen_time [clock format [clock seconds] -format "%Y-%m-%d %H:%M:%S"]
 		puts $fp "# A list of Tcl scripts for regenerating block designs, created using the `write_bd_tcl` command."
 		puts $fp "# Generated on: $gen_time"
@@ -158,7 +158,7 @@ set ip_repo_paths [get_property ip_repo_paths [current_fileset]]
 if {[llength $ip_repo_paths] > 0} {
 	puts  "[llength $ip_repo_paths] Repositories found"
 	
-	set fp [open "../Generate_Prj_Import_Repo.tcl" "w"]
+	set fp [open "$origin_dir/../Generate_Prj_Import_Repo.tcl" "w"]
 	set gen_time [clock format [clock seconds] -format "%Y-%m-%d %H:%M:%S"]
 	puts $fp "# List of external repositories used in the project."
 	puts $fp "# Generated on: $gen_time"
@@ -176,7 +176,7 @@ if {[llength $ip_repo_paths] > 0} {
 	} else {
 	puts "External repositories were not used"
 	
-	set fp [open "../Generate_Prj_Import_Repo.tcl" "w"]
+	set fp [open "$origin_dir/../Generate_Prj_Import_Repo.tcl" "w"]
 	set gen_time [clock format [clock seconds] -format "%Y-%m-%d %H:%M:%S"]
 	puts $fp "# List of external repositories used in the project."
 	puts $fp "# Generated on: $gen_time"
@@ -191,7 +191,7 @@ puts "Creating a list of external repositories used in the project is done."
 # Creation of a common script for imported objects used in the project.
 #******************************************************************************
 
-set fp [open "../Generate_Prj_Import.tcl" "w"]
+set fp [open "$origin_dir/../Generate_Prj_Import.tcl" "w"]
 set gen_time [clock format [clock seconds] -format "%Y-%m-%d %H:%M:%S"]
 puts $fp "# List of imported objects used in the project."
 puts $fp "# Generated on: $gen_time"
@@ -259,5 +259,27 @@ if {$start_idx != -1} {
 } else {
     puts "Error: string '$anchor' not found."
 }
+
+#******************************************************************************
+# Creating a script for a deployment project.
+#******************************************************************************
+
+set fp [open "$origin_dir/../Deploy_Project.tcl" "w"]
+set gen_time [clock format [clock seconds] -format "%Y-%m-%d %H:%M:%S"]
+puts $fp "# Deploy_Project script."
+puts $fp "# Generated on: $gen_time"
+puts $fp " "
+puts $fp "set script_dir \[file dirname \[info script]]"
+puts $fp "cd \$script_dir"
+puts $fp " "
+puts $fp "source Generate_Prj.tcl"
+puts $fp " "
+puts $fp "set origin_dir \[get_property DIRECTORY \[current_project]]"
+puts $fp "cd \$origin_dir"
+
+puts $fp " "
+close $fp
+
+puts "Creating a script for a deployment project is done."	
 
 puts "Generation complete!!!"
